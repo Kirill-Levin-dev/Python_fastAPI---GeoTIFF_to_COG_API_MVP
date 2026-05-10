@@ -1,6 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from app.api.routes import auth, files, health, uploads
+from app.api.routes.auth import login, register
+from app.api.routes.files import access_cog, get_file_status, list_files
+from app.api.routes.uploads import complete_upload, initiate_upload
+from app.core.security import decode_access_token, get_current_user
 
 
 def create_app() -> FastAPI:
@@ -13,3 +17,18 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
+
+__all__ = [
+    "HTTPException",
+    "access_cog",
+    "app",
+    "complete_upload",
+    "create_app",
+    "decode_access_token",
+    "get_current_user",
+    "get_file_status",
+    "initiate_upload",
+    "list_files",
+    "login",
+    "register",
+]

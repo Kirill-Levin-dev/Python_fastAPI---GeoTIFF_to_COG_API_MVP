@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from urllib.parse import parse_qs
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.persistence.database import get_db
@@ -21,5 +23,18 @@ def register(payload: UserCreate, db: Session = Depends(get_db)) -> User:
 def login(payload: UserLogin, db: Session = Depends(get_db)) -> Token:
     try:
         return login_user(payload, db)
+    except InvalidCredentialsError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+
+
+@router.post("/token", response_model=Token)
+async def token(request: Request, db: Session = Depends(get_db)) -> Token:
+    # Swagger UI OAuth2 password flow uses application/x-www-form-urlencoded by default.
+    body = (await request.body()).decode("utf-8", errors="replace")
+    form = parse_qs(body)
+    username = (form.get("username") or [""])[0]
+    password = (form.get("password") or [""])[0]
+    try:
+        return login_user(UserLogin(username=username, password=password), db)
     except InvalidCredentialsError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")

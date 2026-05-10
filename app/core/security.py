@@ -11,7 +11,7 @@ from app.core.config import get_settings
 from app.persistence.database import get_db
 from app.persistence.models import User
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
 
 def unauthorized() -> HTTPException:
